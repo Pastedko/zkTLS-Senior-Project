@@ -2,11 +2,6 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-
-const {
-    mimcCommitment
-} = require("../../../src/hashing_algorithms/MiMC/mimc");
-
 const sha256 = require("../../../src/hashing_algorithms/sha256");
 
 const buildCalculator = require(

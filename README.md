@@ -138,6 +138,105 @@ Changing a circuit requires recompilation and regeneration of its circuit-specif
 
 ## Run the Application
 
+From the project root, start the application:
+
+```powershell
+node src/main.js
+```
+
+The menu provides three options:
+
+1. Single execution
+2. Benchmark execution
+3. Verify saved artifact
+
+### Start the Identity Server
+
+Single execution and benchmarking require the HTTPS identity server.
+
+In a separate terminal, starting from the project root:
+
+```powershell
+Set-Location src/server
+node server.js
+```
+
+Leave this terminal running. Stop the server with Ctrl+C when finished.
+
+Saved-artifact verification does not require the server to be running.
+
+### Single Execution
+
+Select option 1, choose SHA-256, Poseidon or MiMC, and enter a user ID from the synthetic identity records.
+
+The application retrieves the identity response, obtains the notary attestation, generates a proof and verifies it.
+
+The public artifact is saved under:
+
+```text
+build/demo/<algorithm>-<userID>-<timestamp>.json
+```
+
+The artifact contains the Groth16 proof, public signals and notary attestation. It excludes the original identity response, birthdate, commitment randomness and session cookie.
+
+Verification displays either a valid result or an invalid result with its rejection reason. Inputs that do not satisfy the circuit constraints cause proof generation to fail.
+
+### Benchmark Execution
+
+Select option 2 to evaluate all three hashing configurations. Each configuration performs two warm-up runs followed by 30 measured attempts.
+
+Results are written to:
+
+- `build/benchmark_results.json`
+- `build/benchmark_results.csv`
+
+Each benchmark execution overwrites these files. Back up existing results before running it again if they need to be retained.
+
+Tables and graphs are prepared separately in Excel.
+
+### Verify a Saved Artifact
+
+Create the loading directory from the project root:
+
+```powershell
+New-Item -ItemType Directory -Force -Path build/load
+```
+
+Copy a previously saved artifact from `build/demo` into `build/load`.
+
+Start the application and select option 3. Then:
+
+1. Select the hashing algorithm used to generate the artifact.
+2. Enter the expected identity ID.
+3. Enter only the artifact filename, including `.json`, without quotation marks.
+
+The application loads the file from `build/load`, restores the serialized commitment and signature Buffers, and verifies the artifact.
+
+The configured verifier policy uses:
+
+- Server address: `https://localhost:3000/identity`
+- Birthdate cutoff: `20081023`
+
+The expected algorithm and identity are supplied through the menu. They are checked against the loaded artifact rather than accepted from it automatically.
+
+This operation does not log in, retrieve identity data or generate a new proof. Matching verification keys and the trusted notary public key must still be available locally.
+
+An artifact generated with previous circuit-specific keys may fail against replacement verification keys. Regenerating the notary key pair invalidates signatures produced with the previous key.
+
+### Demonstrate Rejection
+
+Keep an unchanged valid artifact and make a separate copy for tampering.
+
+For example, change one byte in:
+
+```text
+publicAttestation.signedAttestation.data
+```
+
+Keep its value between 0 and 255 and preserve valid JSON. Load the altered copy through option 3. Verification should reject it with an invalid-signature reason.
+
+You can also load an unchanged artifact while entering a different expected identity ID. Verification should reject it because the identity does not match.
+
 Start the HTTPS server in the first terminal:
 
 ```powershell

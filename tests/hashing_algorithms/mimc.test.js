@@ -29,4 +29,3 @@ test("MiMC matches the library for an empty input", () => {
         mimcLib.F.toObject(mimcLib.multiHash(inputs))
     );
 });
-
