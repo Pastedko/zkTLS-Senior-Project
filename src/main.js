@@ -44,9 +44,6 @@ function login(id, password) {
 }
 
 async function main() {
-    const id = 1;
-    const password = "securepass456";
-
     const policy = {
         serverAddress: "https://localhost:3000/identity",
         cutoffDate: "20081023",
@@ -241,12 +238,9 @@ async function executeBenchmark(policy) {
         const failures = attempts.length - successful.length;
 
         const averageProof = successful.reduce((sum, result) => sum += result.proofTimeMs, 0) / successful.length;
-        const proofStats = timeCalculationHelper(successful.map(result => result.proofTimeMs));
         const averageVerification = successful.reduce((sum, result) => sum += result.verificationTimeMs, 0) / successful.length;
-        const verificationStats = timeCalculationHelper(successful.map(result => result.verificationTimeMs));
         const averageProofSize = successful.reduce((sum, result) => sum += result.proofSizeBytes, 0) / successful.length;
-        const sizeStats = timeCalculationHelper(successful.map(result => result.proofSizeBytes));
-        const averageArtifactSize = successful.reduce((sum, result) => sum += result.artifactSizeBytes, 0) / successful.length;
+
 
         console.log("Algorithm: " + algorithm);
         console.log("Successful runs: " + successful.length + " Failed runs: " + failures);
@@ -312,17 +306,6 @@ async function runSingleBenchmarkRun(user, policy, wasmPath, zkeyPath) {
             artifactSizeBytes,
             error: result.reason
         };
-    }
-}
-
-function timeCalculationHelper(values) {
-    const mean = values.reduce((sum, value) => sum += value, 0) / values.length;
-    const standardDev = Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (values.length - 1));
-
-    return {
-        min: Math.min(...values),
-        max: Math.max(...values),
-        standardDev
     }
 }
 
